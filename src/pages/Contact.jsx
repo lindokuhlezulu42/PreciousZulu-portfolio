@@ -122,8 +122,8 @@ export default function Contact() {
                 Get a detailed overview of my skills, experience, and projects.
               </p>
               <a
-                href="https://media.base44.com/files/public/6a06cdb1d0b0b7fe45e36c38/d695d0482_LINDOKUHLEZULUCV1.pdf"
-                download="Lindokuhle_Zulu_CV.pdf"
+                href="/LINDOKUHLEPRECIOUS%20CV.pdf"
+                download="Lindokuhle_Precious_CV.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-primary text-primary-foreground rounded-lg font-semibold text-sm hover:bg-primary/90 transition-all"
@@ -131,6 +131,14 @@ export default function Contact() {
                 <Download className="w-4 h-4" />
                 Download CV
               </a>
+              <div className="mt-4">
+                <p className="text-sm text-muted-foreground mb-2">Preview:</p>
+                <iframe
+                  src="/LINDOKUHLEPRECIOUS%20CV.pdf"
+                  title="CV Preview"
+                  className="w-full h-64 rounded-md border"
+                />
+              </div>
               <p className="text-xs text-muted-foreground mt-4">Updated • May 2026</p>
             </div>
           </motion.div>

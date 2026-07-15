@@ -34,6 +34,17 @@ const projects = [
     year: '2026',
     status: 'completed',
   },
+  {
+    id: 4,
+    title: 'AegisDrive',
+    subtitle: 'Cloud Storage Web Application',
+    description: 'Developed a full-stack cloud storage web application with a responsive user interface and secure backend services for file management. Contributed to frontend development using React and CSS, and backend development using Java and Spring Boot. Implemented RESTful APIs and integrated backend services to support application functionality.',
+    tags: ['React', 'CSS3', 'Java', 'Spring Boot', 'RESTful APIs'],
+    github: 'https://github.com/809NHM-SOLUTIONS/aegisdrive-frontend',
+    backend: 'https://github.com/809NHM-SOLUTIONS/aegisdrive-backend',
+    year: '2026',
+    status: 'completed',
+  },
 ];
 
 const containerVariants = {

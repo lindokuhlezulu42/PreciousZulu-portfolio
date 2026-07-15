@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, Download, MapPin } from 'lucide-react';
+import { ArrowRight, MapPin } from 'lucide-react';
 
 const PROFILE_IMG = "/Lindo.jpg";
 const BG_IMG = "https://media.base44.com/images/public/user_691b54e14653d92192f8e259/c9e7277dc_image.jpg";

@@ -1,7 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Code, Database, Smartphone, Globe, ArrowLeft } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Code, Database, Smartphone, Globe } from 'lucide-react';
 
 const skillCategories = [
   {
@@ -101,7 +100,7 @@ export default function Skills() {
         >
           <h3 className="font-heading text-xl font-bold text-foreground mb-6 text-center">All Technologies</h3>
           <div className="flex flex-wrap justify-center gap-3 max-w-3xl mx-auto">
-            {allSkills.map((skill, i) => (
+            {allSkills.map((skill) => (
               <motion.div
                 key={skill}
                 variants={itemVariants}
