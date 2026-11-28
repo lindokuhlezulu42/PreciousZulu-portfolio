@@ -14,7 +14,7 @@ import { StarField } from '../components/portfolio/motion';
 
 const PROFILE_IMG = "/Lindo.jpg";
 const BG_IMG = "https://media.base44.com/images/public/user_691b54e14653d92192f8e259/c9e7277dc_image.jpg";
-const CV_URL = encodeURI("/LINDOKUHLEPRECIOUS CV.pdf");
+const CV_URL = "/Lindokuhle_Precious_CV.pdf";
 
 const EASE = [0.22, 1, 0.36, 1];
 

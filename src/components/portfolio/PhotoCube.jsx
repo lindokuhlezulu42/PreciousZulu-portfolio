@@ -25,7 +25,7 @@ function findPhoto(name) {
 }
 
 // Photos already in /public, used until your own are added
-const FALLBACKS = ['/photo1.jpg', '/photo2.jpg','/photo3.jpg', '/photo4.jpg','/photo5.jpg', '/photo6.jpg'];
+const FALLBACKS = ['/photo1.jpg', '/photo2.jpg','/photo5.jpg', '/photo5.jpg','/photo2.jpg', '/photo1.jpg'];
 
 const faces = ['front', 'back', 'right', 'left', 'top', 'bottom'].map((side, i) => ({
   side,

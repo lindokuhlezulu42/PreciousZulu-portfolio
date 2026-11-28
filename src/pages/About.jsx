@@ -9,7 +9,7 @@ import { PageBackground, TiltCard, IconTile, Shine, fadeUp, stagger, EASE } from
 import PhotoCube from '../components/portfolio/PhotoCube';
 
 const PHOTO = '/precious.jpg';
-const CV_URL = encodeURI('/LINDOKUHLEPRECIOUS CV.pdf');
+const CV_URL = '/Lindokuhle_Precious_CV.pdf';
 
 const facts = [
   { icon: GraduationCap, label: 'Education', value: 'Diploma in Computer Science' },

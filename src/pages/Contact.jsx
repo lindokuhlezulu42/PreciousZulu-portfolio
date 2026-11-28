@@ -140,7 +140,7 @@ export default function Contact() {
                 Get a detailed overview of my skills, experience, and projects.
               </p>
               <a
-                href="/LINDOKUHLEPRECIOUS%20CV.pdf"
+                href="/Lindokuhle_Precious_CV.pdf"
                 download="Lindokuhle_Precious_CV.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -153,7 +153,7 @@ export default function Contact() {
               <div className="mt-4">
                 <p className="text-sm text-muted-foreground mb-2">Preview:</p>
                 <iframe
-                  src="/LINDOKUHLEPRECIOUS%20CV.pdf"
+                  src="/Lindokuhle_Precious_CV.pdf"
                   title="CV Preview"
                   className="w-full h-64 rounded-md border"
                 />
