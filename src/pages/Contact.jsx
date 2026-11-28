@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, Download } from 'lucide-react';
+import { PageBackground, PageHeader, Shine, stagger, EASE } from '../components/portfolio/motion';
 
 const MailIcon = () => (
   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -42,47 +43,43 @@ const contactItems = [
 ];
 
 const fadeInUp = {
-  hidden: { opacity: 0, y: 30 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
-};
-
-const stagger = {
-  hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { staggerChildren: 0.12, delayChildren: 0.2 } },
+  hidden: { opacity: 0, x: -30 },
+  visible: { opacity: 1, x: 0, transition: { duration: 0.6, ease: EASE } },
 };
 
 export default function Contact() {
   return (
-    <section className="min-h-screen pt-24 pb-16">
-      <div className="max-w-7xl mx-auto px-6 lg:px-8">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-16"
-        >
-          <span className="inline-block px-4 py-1.5 rounded-full bg-primary/10 text-primary text-sm font-medium mb-4">
-            Let's Talk
-          </span>
-          <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold text-foreground mb-4">
-            Have a project in mind?
-          </h2>
+    <section className="relative min-h-screen pt-24 pb-16 overflow-hidden">
+      <PageBackground />
+
+      <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8">
+        <PageHeader badge="Let's Talk" title="Have a project in mind?">
           <p className="text-primary font-heading text-xl font-semibold">
-            Let's build it together.
+            {"Let's build it together.".split('').map((ch, i) => (
+              <motion.span
+                key={i}
+                className="inline-block whitespace-pre"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.8 + i * 0.03 }}
+              >
+                {ch}
+              </motion.span>
+            ))}
           </p>
-        </motion.div>
+        </PageHeader>
 
         <div className="grid lg:grid-cols-5 gap-8 max-w-5xl mx-auto">
           {/* Contact Links */}
           <motion.div
             initial="hidden"
             animate="visible"
-            variants={stagger}
+            variants={stagger(0.12, 0.7)}
             className="lg:col-span-3 space-y-4"
           >
-            <p className="text-muted-foreground leading-relaxed mb-6">
+            <motion.p variants={fadeInUp} className="text-muted-foreground leading-relaxed mb-6">
               I'm always excited to connect about new opportunities, collaborations, or just to chat about tech and innovation.
-            </p>
+            </motion.p>
 
             {contactItems.map((item) => (
               <motion.a
@@ -91,32 +88,53 @@ export default function Contact() {
                 target="_blank"
                 rel="noopener noreferrer"
                 variants={fadeInUp}
-                whileHover={{ x: 6 }}
-                className="flex items-center gap-4 p-4 rounded-xl bg-card border border-border hover:border-primary/30 transition-all duration-300 group"
+                whileHover={{ x: 8, scale: 1.01 }}
+                whileTap={{ scale: 0.98 }}
+                className="relative overflow-hidden flex items-center gap-4 p-4 rounded-xl bg-card border border-border hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10 transition-[border-color,box-shadow] duration-300 group"
               >
-                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary/20 transition-colors shrink-0">
+                {/* Gold fill that sweeps in on hover */}
+                <span className="pointer-events-none absolute inset-0 bg-gradient-to-r from-primary/10 to-transparent -translate-x-full transition-transform duration-500 group-hover:translate-x-0" />
+                <div className="relative w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-primary-foreground group-hover:rotate-[-8deg] group-hover:scale-110 transition-all duration-300 shrink-0">
                   {item.icon}
                 </div>
-                <div className="flex-1 min-w-0">
+                <div className="relative flex-1 min-w-0">
                   <p className="text-xs text-muted-foreground">{item.label}</p>
-                  <p className="text-sm font-medium text-foreground truncate">{item.value}</p>
+                  <p className="text-sm font-medium text-foreground truncate group-hover:text-primary transition-colors">{item.value}</p>
                 </div>
-                <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
+                <ArrowRight className="relative w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
               </motion.a>
             ))}
           </motion.div>
 
           {/* CV Card */}
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4 }}
+            initial={{ opacity: 0, y: 40, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ delay: 0.9, duration: 0.8, ease: EASE }}
             className="lg:col-span-2"
           >
-            <div className="bg-gradient-to-br from-primary/15 to-primary/5 border border-primary/20 rounded-2xl p-8 text-center h-full flex flex-col justify-center">
-              <div className="w-14 h-14 rounded-xl bg-primary/20 flex items-center justify-center mx-auto mb-5">
-                <Download className="w-6 h-6 text-primary" />
-              </div>
+            <div className="relative overflow-hidden bg-gradient-to-br from-primary/15 to-primary/5 border border-primary/20 rounded-2xl p-8 text-center h-full flex flex-col justify-center transition-shadow duration-300 hover:shadow-2xl hover:shadow-primary/10">
+              {/* Rotating glow behind the icon */}
+              <motion.div
+                aria-hidden="true"
+                className="absolute -top-20 left-1/2 w-56 h-56 rounded-full bg-primary/10 blur-3xl"
+                style={{ x: '-50%' }}
+                animate={{ scale: [1, 1.2, 1], opacity: [0.6, 1, 0.6] }}
+                transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+              />
+              <motion.div
+                className="relative w-14 h-14 rounded-xl bg-primary/20 flex items-center justify-center mx-auto mb-5"
+                animate={{ y: [0, -6, 0] }}
+                transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
+              >
+                <motion.span
+                  className="flex"
+                  animate={{ y: [0, 3, 0] }}
+                  transition={{ duration: 1.2, repeat: Infinity, ease: 'easeInOut' }}
+                >
+                  <Download className="w-6 h-6 text-primary" />
+                </motion.span>
+              </motion.div>
               <h3 className="font-heading text-lg font-bold text-foreground mb-3">Download My CV</h3>
               <p className="text-sm text-muted-foreground leading-relaxed mb-6">
                 Get a detailed overview of my skills, experience, and projects.
@@ -126,10 +144,11 @@ export default function Contact() {
                 download="Lindokuhle_Precious_CV.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-primary text-primary-foreground rounded-lg font-semibold text-sm hover:bg-primary/90 transition-all"
+                className="group/btn relative overflow-hidden inline-flex items-center justify-center gap-2 px-5 py-3 bg-primary text-primary-foreground rounded-lg font-semibold text-sm hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/30 transition-all"
               >
-                <Download className="w-4 h-4" />
-                Download CV
+                <Shine />
+                <Download className="relative w-4 h-4 transition-transform group-hover/btn:translate-y-0.5" />
+                <span className="relative">Download CV</span>
               </a>
               <div className="mt-4">
                 <p className="text-sm text-muted-foreground mb-2">Preview:</p>

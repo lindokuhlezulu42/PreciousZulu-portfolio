@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 
 const socialLinks = [
   {
@@ -32,35 +33,58 @@ const socialLinks = [
 
 export default function Footer() {
   return (
-    <footer className="border-t border-border/50 bg-card/50">
+    <footer className="relative border-t border-border/50 bg-card/50 overflow-hidden">
+      {/* Gold line that travels along the top border */}
+      <motion.span
+        aria-hidden="true"
+        className="absolute top-0 h-px w-1/3 bg-gradient-to-r from-transparent via-primary to-transparent"
+        animate={{ left: ['-33%', '100%'] }}
+        transition={{ duration: 6, repeat: Infinity, ease: 'linear' }}
+      />
       <div className="max-w-7xl mx-auto px-6 lg:px-8 py-12">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.5 }}
+          transition={{ duration: 0.6 }}
+          className="flex flex-col md:flex-row items-center justify-between gap-6"
+        >
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
+            <motion.div
+              whileHover={{ rotate: 360 }}
+              transition={{ duration: 0.6 }}
+              className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center"
+            >
               <span className="text-primary-foreground font-heading font-bold text-sm">PZ</span>
-            </div>
+            </motion.div>
             <span className="font-heading font-semibold text-foreground">Precious Zulu</span>
           </div>
 
           <div className="flex items-center gap-4">
-            {socialLinks.map((link) => (
-              <a
+            {socialLinks.map((link, i) => (
+              <motion.a
                 key={link.label}
+                initial={{ opacity: 0, scale: 0.5 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ type: 'spring', stiffness: 300, damping: 15, delay: 0.1 + i * 0.1 }}
+                whileHover={{ y: -4, rotate: i % 2 ? 8 : -8, scale: 1.1 }}
+                whileTap={{ scale: 0.9 }}
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 rounded-lg bg-secondary flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all duration-300"
+                className="w-10 h-10 rounded-lg bg-secondary flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 hover:shadow-lg hover:shadow-primary/20 transition-colors duration-300"
                 aria-label={link.label}
               >
                 {link.icon}
-              </a>
+              </motion.a>
             ))}
           </div>
 
           <p className="text-sm text-muted-foreground">
             © {new Date().getFullYear()} Precious Zulu. All rights reserved.
           </p>
-        </div>
+        </motion.div>
       </div>
     </footer>
   );

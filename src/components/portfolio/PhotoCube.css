@@ -1,0 +1,85 @@
+/* Classes are prefixed with "photo-" so they don't clash with TechCube.css */
+/* Size, speed and glow come from CSS variables set by the PhotoCube component */
+
+.photo-scene {
+  --cube-size: 250px;
+  --cube-speed: 15s;
+  --cube-glow: 15px;
+  width: var(--cube-size);
+  height: var(--cube-size);
+  background-color: transparent;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: calc(var(--cube-size) * 0.24);
+  margin: 0 auto;
+  box-sizing: content-box;
+}
+
+/*
+ * The glow lives on this wrapper instead of on .photo-cube:
+ * a filter on the cube itself would flatten its 3D faces into a flat square.
+ */
+.photo-glow {
+  width: 100%;
+  height: 100%;
+  perspective: calc(var(--cube-size) * 4.8);
+  /* Bright, soft glowing outline around the whole 3D shape */
+  filter: drop-shadow(0 0 var(--cube-glow) rgba(255, 255, 255, 0.8))
+          drop-shadow(0 0 calc(var(--cube-glow) * 2.3) rgba(255, 255, 255, 0.4));
+}
+
+.photo-cube {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  animation: photo-tumble var(--cube-speed) infinite linear;
+}
+
+.photo-face {
+  position: absolute;
+  width: var(--cube-size);
+  height: var(--cube-size);
+  background: #000;
+  border: 1px solid rgba(255, 255, 255, 0.2); /* Subtle edge highlight */
+  overflow: hidden;
+}
+
+.photo-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;           /* Photos fill the square without stretching */
+  object-position: center top; /* Keeps faces in frame for portrait photos */
+  display: block;
+}
+
+/* Position the 6 faces (pushed out by half the cube size) */
+.photo-cube .front  { transform: rotateY(0deg) translateZ(calc(var(--cube-size) / 2)); }
+.photo-cube .back   { transform: rotateY(180deg) translateZ(calc(var(--cube-size) / 2)); }
+.photo-cube .right  { transform: rotateY(90deg) translateZ(calc(var(--cube-size) / 2)); }
+.photo-cube .left   { transform: rotateY(-90deg) translateZ(calc(var(--cube-size) / 2)); }
+.photo-cube .top    { transform: rotateX(90deg) translateZ(calc(var(--cube-size) / 2)); }
+.photo-cube .bottom { transform: rotateX(-90deg) translateZ(calc(var(--cube-size) / 2)); }
+
+/* Multi-axis rotation for the tumbling effect */
+@keyframes photo-tumble {
+  0% {
+    transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+  }
+  100% {
+    transform: rotateX(360deg) rotateY(360deg) rotateZ(180deg);
+  }
+}
+
+/* Pause while hovering so visitors can look at a photo */
+.photo-scene:hover .photo-cube {
+  animation-play-state: paused;
+}
+
+/* Slow right down for visitors who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  .photo-cube {
+    animation-duration: 75s;
+  }
+}
