@@ -34,11 +34,12 @@ const faces = ['front', 'back', 'right', 'left', 'top', 'bottom'].map((side, i) 
 }));
 
 /**
- * @param {{ size?: number, speed?: number }} props
+ * @param {{ size?: number, speed?: number, src?: string }} props
  *   size  – edge length of the cube in pixels (default 250)
  *   speed – seconds per full tumble (default 15)
+ *   src   – optional: show this one photo on every face (e.g. '/photo1.jpg')
  */
-const PhotoCube = ({ size = 250, speed = 15 }) => {
+const PhotoCube = ({ size = 250, speed = 15, src }) => {
   // Scale the glow with the cube so small cubes don't get a huge halo
   const glow = Math.max(4, Math.round(size * 0.06));
   return (
@@ -50,7 +51,7 @@ const PhotoCube = ({ size = 250, speed = 15 }) => {
         <div className="photo-cube">
           {faces.map((f) => (
             <div key={f.side} className={`photo-face ${f.side}`}>
-              <img src={f.src} alt={f.alt} />
+              <img src={src || f.src} alt={f.alt} />
             </div>
           ))}
         </div>
