@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, Download } from 'lucide-react';
-import { PageBackground, PageHeader, Shine, stagger, EASE } from '../components/portfolio/motion';
+import { PageBackground, PageHeader, Shine, stagger, EASE, useIsLite } from '../components/portfolio/motion';
 
 const MailIcon = () => (
   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -48,6 +48,7 @@ const fadeInUp = {
 };
 
 export default function Contact() {
+  const lite = useIsLite();
   return (
     <section className="relative min-h-screen pt-24 pb-16 overflow-hidden">
       <PageBackground />
@@ -119,7 +120,7 @@ export default function Contact() {
                 aria-hidden="true"
                 className="absolute -top-20 left-1/2 w-56 h-56 rounded-full bg-primary/10 blur-3xl"
                 style={{ x: '-50%' }}
-                animate={{ scale: [1, 1.2, 1], opacity: [0.6, 1, 0.6] }}
+                animate={lite ? undefined : { scale: [1, 1.2, 1], opacity: [0.6, 1, 0.6] }}
                 transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
               />
               <motion.div

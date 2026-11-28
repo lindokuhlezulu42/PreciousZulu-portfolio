@@ -10,6 +10,26 @@ import {
 
 export const EASE = [0.22, 1, 0.36, 1];
 
+/*
+ * True on phones/tablets (small screen or touch-only) and when the visitor
+ * asked for reduced motion. Use it to skip effects that are too heavy for
+ * mobile GPUs. Matches the media query used for .desktop-anim in index.css.
+ */
+const LITE_QUERY = '(max-width: 767px), (pointer: coarse), (prefers-reduced-motion: reduce)';
+
+export function useIsLite() {
+  const [lite, setLite] = React.useState(
+    () => typeof window !== 'undefined' && window.matchMedia(LITE_QUERY).matches
+  );
+  React.useEffect(() => {
+    const mq = window.matchMedia(LITE_QUERY);
+    const onChange = () => setLite(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+  return lite;
+}
+
 /* Fade-up variants for staggered lists */
 export const fadeUp = {
   hidden: { opacity: 0, y: 30 },
@@ -44,59 +64,58 @@ const stars = Array.from({ length: 45 }, (_, i) => ({
 }));
 
 const shootingStars = [
-  { top: '12%', left: '20%', delay: 2, repeatDelay: 7 },
-  { top: '30%', left: '55%', delay: 6, repeatDelay: 9 },
-  { top: '8%', left: '70%', delay: 10, repeatDelay: 11 },
+  { top: '12%', left: '20%', delay: 2, cycle: 8.2 },
+  { top: '30%', left: '55%', delay: 6, cycle: 10.2 },
+  { top: '8%', left: '70%', delay: 10, cycle: 12.2 },
 ];
 
+/*
+ * Stars and shooting stars use plain CSS animations (see index.css),
+ * which run on the GPU. Phones show every third star only (.star-extra
+ * is hidden on small screens).
+ */
 export function StarField() {
-  const reduceMotion = useReducedMotion();
   return (
     <>
       {stars.map((s, i) => (
-        <motion.span
+        <span
           key={`star-${i}`}
-          className="absolute rounded-full bg-primary"
+          className={`absolute rounded-full bg-primary anim-twinkle ${i % 3 === 0 ? '' : 'star-extra'}`}
           style={{
             left: s.left,
             top: s.top,
             width: s.size,
             height: s.size,
             boxShadow: s.glow ? '0 0 6px 1px hsl(var(--primary) / 0.8)' : undefined,
+            '--dur': `${s.duration}s`,
+            '--delay': `${s.delay}s`,
           }}
-          initial={{ opacity: 0.2 }}
-          animate={reduceMotion ? { opacity: 0.5 } : { opacity: [0.15, 0.9, 0.15], scale: [0.6, 1.3, 0.6] }}
-          transition={{ duration: s.duration, delay: s.delay, repeat: Infinity, ease: 'easeInOut' }}
         />
       ))}
 
-      {!reduceMotion &&
-        shootingStars.map((s, i) => (
-          <motion.span
-            key={`shoot-${i}`}
-            className="absolute h-[2px] w-24 rounded-full origin-left"
-            style={{
-              top: s.top,
-              left: s.left,
-              rotate: -30,
-              background: 'linear-gradient(90deg, hsl(var(--primary)), transparent)',
-              boxShadow: '0 0 6px hsl(var(--primary) / 0.7)',
-            }}
-            initial={{ opacity: 0, x: 0, y: 0 }}
-            animate={{ opacity: [0, 1, 0], x: [0, -260], y: [0, 150] }}
-            transition={{ duration: 1.2, delay: s.delay, repeat: Infinity, repeatDelay: s.repeatDelay, ease: 'easeOut' }}
-          />
-        ))}
+      {shootingStars.map((s, i) => (
+        <span
+          key={`shoot-${i}`}
+          className="absolute h-[2px] w-24 rounded-full origin-left anim-shooting-star"
+          style={{
+            top: s.top,
+            left: s.left,
+            background: 'linear-gradient(90deg, hsl(var(--primary)), transparent)',
+            boxShadow: '0 0 6px hsl(var(--primary) / 0.7)',
+            '--dur': `${s.cycle}s`,
+            '--delay': `${s.delay}s`,
+          }}
+        />
+      ))}
     </>
   );
 }
 
 export function PageBackground() {
-  const reduceMotion = useReducedMotion();
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-      <motion.div
-        className="absolute -inset-16 opacity-[0.05]"
+      <div
+        className="absolute -inset-16 opacity-[0.05] anim-grid-drift desktop-anim"
         style={{
           backgroundImage:
             'linear-gradient(hsl(var(--foreground)) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--foreground)) 1px, transparent 1px)',
@@ -104,31 +123,17 @@ export function PageBackground() {
           maskImage: 'radial-gradient(ellipse 70% 50% at 50% 20%, black 20%, transparent 100%)',
           WebkitMaskImage: 'radial-gradient(ellipse 70% 50% at 50% 20%, black 20%, transparent 100%)',
         }}
-        animate={reduceMotion ? undefined : { x: [0, 64], y: [0, 64] }}
-        transition={{ duration: 24, repeat: Infinity, ease: 'linear' }}
       />
-      <motion.div
-        className="absolute -top-32 left-1/2 w-[40rem] h-[24rem] rounded-full bg-primary/10 blur-[120px]"
-        style={{ x: '-50%' }}
-        animate={reduceMotion ? undefined : { scale: [1, 1.15, 1], opacity: [0.6, 1, 0.6] }}
-        transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
-      />
-      <motion.div
-        className="absolute bottom-0 right-0 w-96 h-96 rounded-full bg-primary/5 blur-[100px]"
-        animate={reduceMotion ? undefined : { x: [0, -80, 0], y: [0, -60, 0] }}
-        transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
-      />
-      {!reduceMotion &&
-        particles.map((p, i) => (
-          <motion.span
-            key={i}
-            className="absolute rounded-full bg-primary"
-            style={{ left: p.left, top: p.top, width: p.size, height: p.size }}
-            initial={{ opacity: 0 }}
-            animate={{ y: [0, -50, 0], opacity: [0, 0.5, 0] }}
-            transition={{ duration: p.duration, delay: p.delay, repeat: Infinity, ease: 'easeInOut' }}
-          />
-        ))}
+      {/* Big soft glows: animated on desktop, still on phones */}
+      <div className="absolute -top-32 left-1/2 w-[40rem] h-[24rem] rounded-full bg-primary/10 blur-[120px] anim-glow-pulse desktop-anim" />
+      <div className="absolute bottom-0 right-0 w-96 h-96 rounded-full bg-primary/5 blur-[100px] anim-glow-wander desktop-anim" />
+      {particles.map((p, i) => (
+        <span
+          key={i}
+          className={`absolute rounded-full bg-primary anim-drift-up ${i % 2 ? 'star-extra' : ''}`}
+          style={{ left: p.left, top: p.top, width: p.size, height: p.size, '--dur': `${p.duration}s`, '--delay': `${p.delay}s` }}
+        />
+      ))}
       <StarField />
     </div>
   );
@@ -138,6 +143,7 @@ export function PageBackground() {
 
 export function PageHeader({ badge, title, children }) {
   const words = title.split(' ');
+  const lite = useIsLite();
   return (
     <div className="text-center mb-16">
       <motion.span
@@ -156,7 +162,7 @@ export function PageHeader({ badge, title, children }) {
           className="absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/20 to-transparent skew-x-[-20deg]"
           initial={{ left: '-50%' }}
           animate={{ left: '150%' }}
-          transition={{ duration: 1.2, delay: 0.8, repeat: Infinity, repeatDelay: 4 }}
+          transition={{ duration: 1.2, delay: 0.8, repeat: lite ? 0 : Infinity, repeatDelay: 4 }}
         />
       </motion.span>
 
@@ -243,14 +249,14 @@ export function TiltCard({ children, className = '', max = 6, as = 'div', border
             mask: 'linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)',
           }}
         >
-          <motion.div
-            className="absolute -inset-full"
+          {/* CSS spin (GPU) instead of a JS loop that ran even while invisible */}
+          <div
+            className="absolute -inset-full animate-spin"
             style={{
+              animationDuration: '3.5s',
               background:
                 'conic-gradient(from 0deg, transparent 0deg, transparent 260deg, hsl(var(--primary)) 330deg, transparent 360deg)',
             }}
-            animate={{ rotate: 360 }}
-            transition={{ duration: 3.5, repeat: Infinity, ease: 'linear' }}
           />
         </div>
       )}

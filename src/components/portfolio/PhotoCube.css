@@ -77,6 +77,19 @@
   animation-play-state: paused;
 }
 
+/*
+ * Phones: a filter on a constantly-spinning 3D object is re-rendered every
+ * frame, which makes mobile GPUs stutter. Use a cheap static outline instead.
+ */
+@media (max-width: 767px), (pointer: coarse) {
+  .photo-glow {
+    filter: none;
+  }
+  .photo-face {
+    border-color: rgba(255, 255, 255, 0.55);
+  }
+}
+
 /* Slow right down for visitors who prefer less motion */
 @media (prefers-reduced-motion: reduce) {
   .photo-cube {

@@ -5,7 +5,7 @@ import {
   Code, Heart, GraduationCap, Briefcase, MapPin, ArrowRight, Download,
   BookOpen, Lightbulb, Users, Rocket, Quote,
 } from 'lucide-react';
-import { PageBackground, TiltCard, IconTile, Shine, fadeUp, stagger, EASE } from '../components/portfolio/motion';
+import { PageBackground, TiltCard, IconTile, Shine, fadeUp, stagger, EASE, useIsLite } from '../components/portfolio/motion';
 import PhotoCube from '../components/portfolio/PhotoCube';
 
 const PHOTO = '/precious.jpg';
@@ -74,6 +74,8 @@ function Eyebrow({ children }) {
 }
 
 export default function About() {
+  // Phones / reduced motion: skip continuous decorative animations
+  const lite = useIsLite();
   return (
     <section className="relative min-h-screen pt-28 pb-24 overflow-hidden">
       <PageBackground />
@@ -101,7 +103,7 @@ export default function About() {
               <motion.div
                 aria-hidden="true"
                 className="absolute -inset-6 rounded-[2rem] bg-primary/10 blur-3xl"
-                animate={{ opacity: [0.5, 1, 0.5] }}
+                animate={lite ? undefined : { opacity: [0.5, 1, 0.5] }}
                 transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
               />
               {/* Image reveal */}
@@ -125,7 +127,7 @@ export default function About() {
                   className="absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/10 to-transparent skew-x-[-20deg]"
                   initial={{ left: '-50%' }}
                   animate={{ left: '150%' }}
-                  transition={{ duration: 1.4, delay: 1.6, repeat: Infinity, repeatDelay: 6 }}
+                  transition={{ duration: 1.4, delay: 1.6, repeat: lite ? 0 : Infinity, repeatDelay: 6 }}
                 />
               </motion.div>
 
@@ -137,7 +139,7 @@ export default function About() {
                 transition={{ type: 'spring', stiffness: 260, damping: 16, delay: 1.2 }}
               >
                 <motion.div
-                  animate={{ y: [0, -8, 0] }}
+                  animate={lite ? undefined : { y: [0, -8, 0] }}
                   transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
                   className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-card/90 backdrop-blur-md border border-border shadow-xl"
                 >
@@ -157,7 +159,7 @@ export default function About() {
                 transition={{ type: 'spring', stiffness: 260, damping: 16, delay: 1.4 }}
               >
                 <motion.div
-                  animate={{ y: [0, 8, 0] }}
+                  animate={lite ? undefined : { y: [0, 8, 0] }}
                   transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
                   className="flex items-center gap-3 px-4 py-3 rounded-xl bg-card/90 backdrop-blur-md border border-border shadow-xl"
                 >
@@ -321,7 +323,7 @@ export default function About() {
           <motion.div
             aria-hidden="true"
             className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-primary/20 blur-3xl"
-            animate={{ scale: [1, 1.2, 1], rotate: [0, 90, 0] }}
+            animate={lite ? undefined : { scale: [1, 1.2, 1], rotate: [0, 90, 0] }}
             transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
           />
           <motion.div
@@ -396,18 +398,21 @@ export default function About() {
           >
             <motion.div
               className="relative"
-              animate={{ y: [0, -14, 0] }}
+              animate={lite ? undefined : { y: [0, -14, 0] }}
               transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
             >
-              {/* Spinning dashed ring centred on the cube */}
-              <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                <motion.div
-                  className="w-[28rem] h-[28rem] shrink-0 rounded-full border border-dashed border-primary/25"
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 40, repeat: Infinity, ease: 'linear' }}
-                />
-              </div>
-              <PhotoCube />
+              {/* Spinning dashed ring centred on the cube (desktop only) */}
+              {!lite && (
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                  <motion.div
+                    className="w-[28rem] h-[28rem] shrink-0 rounded-full border border-dashed border-primary/25"
+                    animate={{ rotate: 360 }}
+                    transition={{ duration: 40, repeat: Infinity, ease: 'linear' }}
+                  />
+                </div>
+              )}
+              {/* Smaller cube on phones so it fits the screen */}
+              <PhotoCube size={lite ? 190 : 250} />
             </motion.div>
             <p className="mt-10 text-xs text-muted-foreground uppercase tracking-[0.2em]">Hover the cube to pause</p>
           </motion.div>
@@ -424,7 +429,7 @@ export default function About() {
           <motion.span
             aria-hidden="true"
             className="absolute top-0 h-px w-1/2 bg-gradient-to-r from-transparent via-primary to-transparent"
-            animate={{ left: ['-50%', '100%'] }}
+            animate={lite ? { left: '25%' } : { left: ['-50%', '100%'] }}
             transition={{ duration: 4, repeat: Infinity, ease: 'linear' }}
           />
           <div className="text-center md:text-left">

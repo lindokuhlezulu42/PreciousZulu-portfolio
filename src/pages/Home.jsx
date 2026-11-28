@@ -10,7 +10,7 @@ import {
   useReducedMotion,
 } from 'framer-motion';
 import { ArrowRight, MapPin, Download, Code2, Briefcase, Sparkles, Database, Globe, Cpu } from 'lucide-react';
-import { StarField } from '../components/portfolio/motion';
+import { StarField, useIsLite } from '../components/portfolio/motion';
 
 const PROFILE_IMG = "/Lindo.jpg";
 const BG_IMG = "https://media.base44.com/images/public/user_691b54e14653d92192f8e259/c9e7277dc_image.jpg";
@@ -64,7 +64,8 @@ const WHITE = 'hsl(0 0% 95%)';
 const GOLD = 'hsl(43 96% 56%)';
 
 function AnimatedWord({ text, delay = 0, waveDelay = 0, className = '' }) {
-  const reduceMotion = useReducedMotion();
+  // The repeating colour wave repaints text every frame, so skip it on phones
+  const lite = useIsLite();
   return (
     <span className={`inline-flex overflow-hidden pb-2 ${className}`} aria-hidden="true">
       {text.split('').map((char, i) => (
@@ -79,7 +80,7 @@ function AnimatedWord({ text, delay = 0, waveDelay = 0, className = '' }) {
           <motion.span
             className="inline-block"
             style={{ color: WHITE }}
-            animate={reduceMotion ? undefined : { color: [WHITE, GOLD, WHITE], y: [0, -6, 0] }}
+            animate={lite ? undefined : { color: [WHITE, GOLD, WHITE], y: [0, -6, 0] }}
             transition={{
               duration: 0.9,
               delay: 2.4 + waveDelay + i * 0.07,
@@ -133,11 +134,7 @@ function Marquee() {
         WebkitMaskImage: 'linear-gradient(90deg, transparent, black 10%, black 90%, transparent)',
       }}
     >
-      <motion.div
-        className="flex w-max gap-10"
-        animate={{ x: ['0%', '-50%'] }}
-        transition={{ duration: 35, repeat: Infinity, ease: 'linear' }}
-      >
+      <div className="flex w-max gap-10 anim-marquee-left" style={{ '--dur': '35s' }}>
         {items.map((item, i) => (
           <span
             key={i}
@@ -147,7 +144,7 @@ function Marquee() {
             <Sparkles className="w-3.5 h-3.5 text-primary/60" />
           </span>
         ))}
-      </motion.div>
+      </div>
     </div>
   );
 }
@@ -218,6 +215,8 @@ function CountUp({ from, to, suffix, duration = 1800, delay = 900 }) {
 
 export default function Home() {
   const reduceMotion = useReducedMotion();
+  // Phones / reduced motion: skip the continuous decorative animations
+  const lite = useIsLite();
 
   // Mouse-driven parallax for the portrait
   const mx = useMotionValue(0);
@@ -268,9 +267,9 @@ export default function Home() {
         <div className="absolute inset-0 bg-gradient-to-r from-background via-background/80 to-background/30" />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/50" />
 
-        {/* Slowly drifting grid */}
-        <motion.div
-          className="absolute -inset-16 opacity-[0.07]"
+        {/* Slowly drifting grid (CSS animation; still on phones) */}
+        <div
+          className="absolute -inset-16 opacity-[0.07] anim-grid-drift desktop-anim"
           style={{
             backgroundImage:
               'linear-gradient(hsl(var(--foreground)) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--foreground)) 1px, transparent 1px)',
@@ -278,35 +277,25 @@ export default function Home() {
             maskImage: 'radial-gradient(ellipse 60% 55% at 50% 40%, black 30%, transparent 100%)',
             WebkitMaskImage: 'radial-gradient(ellipse 60% 55% at 50% 40%, black 30%, transparent 100%)',
           }}
-          animate={reduceMotion ? undefined : { x: [0, 64], y: [0, 64] }}
-          transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
         />
 
-        {/* Breathing glow orbs */}
+        {/* Breathing glow orbs (big blurred layers: animated on desktop only) */}
         <motion.div
           style={{ x: glowX, y: glowY }}
           className="absolute top-[15%] right-[8%] w-[30rem] h-[30rem] rounded-full bg-primary/10 blur-[120px]"
-          animate={reduceMotion ? undefined : { scale: [1, 1.15, 1], opacity: [0.7, 1, 0.7] }}
+          animate={lite ? undefined : { scale: [1, 1.15, 1], opacity: [0.7, 1, 0.7] }}
           transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
         />
-        <motion.div
-          className="absolute bottom-[5%] left-[5%] w-80 h-80 rounded-full bg-primary/5 blur-[100px]"
-          animate={reduceMotion ? undefined : { x: [0, 60, 0], y: [0, -40, 0] }}
-          transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
-        />
+        <div className="absolute bottom-[5%] left-[5%] w-80 h-80 rounded-full bg-primary/5 blur-[100px] anim-glow-wander desktop-anim" />
 
-        {/* Floating gold particles */}
-        {!reduceMotion &&
-          particles.map((p, i) => (
-            <motion.span
-              key={i}
-              className="absolute rounded-full bg-primary"
-              style={{ left: p.left, top: p.top, width: p.size, height: p.size }}
-              initial={{ opacity: 0 }}
-              animate={{ y: [0, -40, 0], opacity: [0, 0.6, 0] }}
-              transition={{ duration: p.duration, delay: p.delay, repeat: Infinity, ease: 'easeInOut' }}
-            />
-          ))}
+        {/* Floating gold particles (CSS animation; fewer on phones) */}
+        {particles.map((p, i) => (
+          <span
+            key={i}
+            className={`absolute rounded-full bg-primary anim-drift-up ${i % 2 ? 'star-extra' : ''}`}
+            style={{ left: p.left, top: p.top, width: p.size, height: p.size, '--dur': `${p.duration}s`, '--delay': `${p.delay}s` }}
+          />
+        ))}
 
         {/* Twinkling gold stars + shooting stars (shared with every page) */}
         <StarField />
@@ -457,8 +446,8 @@ export default function Home() {
               style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
               className="relative w-72 sm:w-80 lg:w-[22rem] xl:w-96"
             >
-              {/* Spinning dashed ring */}
-              {!reduceMotion && (
+              {/* Spinning dashed ring (desktop only) */}
+              {!lite && (
                 <motion.div
                   aria-hidden="true"
                   className="absolute -inset-10 rounded-full border border-dashed border-primary/15"
@@ -467,8 +456,8 @@ export default function Home() {
                 />
               )}
 
-              {/* Orbiting tech icons */}
-              {!reduceMotion && (
+              {/* Orbiting tech icons (desktop only) */}
+              {!lite && (
                 <motion.div
                   aria-hidden="true"
                   className="absolute -inset-10 hidden md:block"
@@ -525,7 +514,7 @@ export default function Home() {
                   className="absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/10 to-transparent skew-x-[-20deg]"
                   initial={{ left: '-50%' }}
                   animate={{ left: '150%' }}
-                  transition={{ duration: 1.4, delay: 1.7, ease: 'easeInOut', repeat: Infinity, repeatDelay: 6 }}
+                  transition={{ duration: 1.4, delay: 1.7, ease: 'easeInOut', repeat: lite ? 0 : Infinity, repeatDelay: 6 }}
                 />
               </motion.div>
 
@@ -540,7 +529,7 @@ export default function Home() {
                   transition={{ duration: 0.7, delay: 1.3, ease: EASE }}
                 >
                   <motion.div
-                    animate={reduceMotion ? undefined : { y: [0, -8, 0] }}
+                    animate={lite ? undefined : { y: [0, -8, 0] }}
                     transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
                     className="flex items-center gap-3 px-4 py-3 rounded-xl bg-card/90 backdrop-blur-md border border-border shadow-xl"
                   >
@@ -566,7 +555,7 @@ export default function Home() {
                   transition={{ duration: 0.7, delay: 1.5, ease: EASE }}
                 >
                   <motion.div
-                    animate={reduceMotion ? undefined : { y: [0, 8, 0] }}
+                    animate={lite ? undefined : { y: [0, 8, 0] }}
                     transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
                     className="px-4 py-3 rounded-xl bg-card/90 backdrop-blur-md border border-border shadow-xl"
                   >
@@ -600,7 +589,7 @@ export default function Home() {
                 transition={{ type: 'spring', stiffness: 260, damping: 14, delay: 1.6 }}
               >
                 <motion.span
-                  animate={reduceMotion ? undefined : { rotate: [0, 15, -15, 0] }}
+                  animate={lite ? undefined : { rotate: [0, 15, -15, 0] }}
                   transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
                   className="flex"
                 >

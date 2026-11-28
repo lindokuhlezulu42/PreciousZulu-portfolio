@@ -68,6 +68,22 @@
   animation-play-state: paused;
 }
 
+/*
+ * Phones: frosted-glass faces and big glow shadows on a spinning 3D cube are
+ * recalculated every frame. Keep the look with a solid tint and lighter glow.
+ */
+@media (max-width: 767px), (pointer: coarse) {
+  .face {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgba(220, 220, 230, 0.08);
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+  }
+  .face img {
+    filter: none;
+  }
+}
+
 /* Slow it right down for visitors who prefer less motion */
 @media (prefers-reduced-motion: reduce) {
   .cube {

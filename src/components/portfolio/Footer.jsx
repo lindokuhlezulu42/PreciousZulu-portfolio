@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { useIsLite } from './motion';
 
 const socialLinks = [
   {
@@ -32,13 +33,14 @@ const socialLinks = [
 ];
 
 export default function Footer() {
+  const lite = useIsLite();
   return (
     <footer className="relative border-t border-border/50 bg-card/50 overflow-hidden">
       {/* Gold line that travels along the top border */}
       <motion.span
         aria-hidden="true"
         className="absolute top-0 h-px w-1/3 bg-gradient-to-r from-transparent via-primary to-transparent"
-        animate={{ left: ['-33%', '100%'] }}
+        animate={lite ? { left: '33%' } : { left: ['-33%', '100%'] }}
         transition={{ duration: 6, repeat: Infinity, ease: 'linear' }}
       />
       <div className="max-w-7xl mx-auto px-6 lg:px-8 py-12">

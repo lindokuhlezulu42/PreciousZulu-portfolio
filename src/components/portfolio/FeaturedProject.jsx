@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Star, ExternalLink, Check, Search, Users, ShieldCheck, Phone, Wrench } from 'lucide-react';
-import { TiltCard, Shine, EASE } from './motion';
+import { TiltCard, Shine, EASE, useIsLite } from './motion';
 
 const featuredProject = {
   title: 'LocalLink',
@@ -33,7 +33,9 @@ const cardVariants = {
 
 /* Residents ⇄ LocalLink ⇄ Providers, with gold pulses travelling both ways */
 function ConnectionDiagram() {
-  const node = 'flex flex-col items-center gap-2 text-center';
+  // On phones the dots sit still (animating `left` re-lays out every frame)
+  const lite = useIsLite();
+  const node ='flex flex-col items-center gap-2 text-center';
   const bubble = 'w-12 h-12 rounded-2xl flex items-center justify-center border';
   return (
     <div className="flex items-center justify-between gap-2 mb-10">
@@ -49,12 +51,12 @@ function ConnectionDiagram() {
           <div className="relative flex-1 h-px bg-border mb-6">
             <motion.span
               className="absolute -top-[3px] w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_8px_hsl(var(--primary))]"
-              animate={{ left: side === 0 ? ['0%', '100%'] : ['100%', '0%'] }}
+              animate={lite ? { left: '30%' } : { left: side === 0 ? ['0%', '100%'] : ['100%', '0%'] }}
               transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut', delay: side * 0.9 }}
             />
             <motion.span
               className="absolute -top-[3px] w-1.5 h-1.5 rounded-full bg-primary/60"
-              animate={{ left: side === 0 ? ['100%', '0%'] : ['0%', '100%'] }}
+              animate={lite ? { left: '70%' } : { left: side === 0 ? ['100%', '0%'] : ['0%', '100%'] }}
               transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut', delay: 0.45 + side * 0.9 }}
             />
           </div>
@@ -85,6 +87,7 @@ function ConnectionDiagram() {
 
 export default function FeaturedProject() {
   const p = featuredProject;
+  const lite = useIsLite();
   return (
     <TiltCard
       as="article"
@@ -110,7 +113,7 @@ export default function FeaturedProject() {
                 className="absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/20 to-transparent skew-x-[-20deg]"
                 initial={{ left: '-50%' }}
                 animate={{ left: '150%' }}
-                transition={{ duration: 1.5, repeat: Infinity, repeatDelay: 3 }}
+                transition={{ duration: 1.5, repeat: lite ? 0 : Infinity, repeatDelay: 3 }}
               />
             </span>
             <span className="text-xs font-medium text-muted-foreground bg-secondary px-3 py-1.5 rounded-full">{p.year}</span>

@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Code, Database, Smartphone, Globe } from 'lucide-react';
-import { PageBackground, PageHeader, TiltCard, IconTile, fadeUp, stagger } from '../components/portfolio/motion';
+import { PageBackground, PageHeader, TiltCard, IconTile, fadeUp, stagger, useIsLite } from '../components/portfolio/motion';
 import TechCube from '../components/portfolio/TechCube';
 import CodeTerminal from '../components/portfolio/CodeTerminal';
 
@@ -39,6 +39,7 @@ const chip = {
 };
 
 export default function Skills() {
+  const lite = useIsLite();
   return (
     <section className="relative min-h-screen pt-24 pb-16 overflow-hidden">
       <PageBackground />
@@ -121,13 +122,13 @@ export default function Skills() {
               aria-hidden="true"
               className="absolute top-1/2 left-1/2 w-72 h-72 rounded-full bg-primary/15 blur-3xl"
               style={{ x: '-50%', y: '-60%' }}
-              animate={{ scale: [1, 1.25, 1], opacity: [0.6, 1, 0.6] }}
+              animate={lite ? undefined : { scale: [1, 1.25, 1], opacity: [0.6, 1, 0.6] }}
               transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
             />
-            {/* Gently floating cube */}
+            {/* Gently floating cube (desktop; the cube itself still tumbles on phones) */}
             <motion.div
               className="relative"
-              animate={{ y: [0, -14, 0] }}
+              animate={lite ? undefined : { y: [0, -14, 0] }}
               transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
             >
               <TechCube />
@@ -136,7 +137,7 @@ export default function Skills() {
             <motion.div
               aria-hidden="true"
               className="mt-6 h-4 w-48 rounded-[50%] bg-black/60 blur-md"
-              animate={{ scaleX: [1, 0.75, 1], opacity: [0.7, 0.4, 0.7] }}
+              animate={lite ? undefined : { scaleX: [1, 0.75, 1], opacity: [0.7, 0.4, 0.7] }}
               transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
             />
             <p className="mt-4 text-xs text-muted-foreground uppercase tracking-[0.2em]">Hover to pause</p>
@@ -175,14 +176,18 @@ export default function Skills() {
           <div className="flex flex-wrap justify-center gap-3 max-w-3xl mx-auto">
             {allSkills.map((skill, i) => (
               <motion.div key={skill} variants={chip}>
-                <motion.div
-                  animate={{ y: [0, -5, 0] }}
-                  transition={{ duration: 3 + (i % 4) * 0.5, delay: i * 0.2, repeat: Infinity, ease: 'easeInOut' }}
-                  whileHover={{ scale: 1.1, rotate: i % 2 ? 3 : -3 }}
-                  className="px-5 py-3 rounded-xl bg-card border border-border text-foreground text-sm font-medium hover:border-primary/50 hover:bg-primary/10 hover:text-primary hover:shadow-lg hover:shadow-primary/10 transition-colors duration-300 cursor-default"
+                {/* Float is a CSS animation (cheap); still on phones */}
+                <div
+                  className="anim-float-y desktop-anim"
+                  style={{ '--dur': `${3 + (i % 4) * 0.5}s`, '--delay': `${i * 0.2}s` }}
                 >
-                  {skill}
-                </motion.div>
+                  <motion.div
+                    whileHover={{ scale: 1.1, rotate: i % 2 ? 3 : -3 }}
+                    className="px-5 py-3 rounded-xl bg-card border border-border text-foreground text-sm font-medium hover:border-primary/50 hover:bg-primary/10 hover:text-primary hover:shadow-lg hover:shadow-primary/10 transition-colors duration-300 cursor-default"
+                  >
+                    {skill}
+                  </motion.div>
+                </div>
               </motion.div>
             ))}
           </div>
@@ -206,10 +211,9 @@ export default function Skills() {
           const items = row === 0 ? allSkills : [...allSkills].reverse();
           return (
             <div key={row} className="overflow-hidden">
-              <motion.div
-                className="flex w-max gap-4"
-                animate={{ x: row === 0 ? ['0%', '-50%'] : ['-50%', '0%'] }}
-                transition={{ duration: 30, repeat: Infinity, ease: 'linear' }}
+              <div
+                className={`flex w-max gap-4 ${row === 0 ? 'anim-marquee-left' : 'anim-marquee-right'}`}
+                style={{ '--dur': '30s' }}
               >
                 {[...items, ...items].map((skill, i) => (
                   <span
@@ -223,7 +227,7 @@ export default function Skills() {
                     {skill}
                   </span>
                 ))}
-              </motion.div>
+              </div>
             </div>
           );
         })}

@@ -3,12 +3,14 @@ import { useLocation, useOutlet } from 'react-router-dom';
 import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
 import Navbar from './Navbar';
 import Footer from './Footer';
+import { useIsLite } from './motion';
 
 export default function Layout() {
   const location = useLocation();
   const outlet = useOutlet();
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 25 });
+  const lite = useIsLite();
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -24,12 +26,13 @@ export default function Layout() {
       <Navbar />
       <main className="flex-1">
         <AnimatePresence mode="wait">
+          {/* Blur transition on desktop only: blurring a whole page is too heavy for phones */}
           <motion.div
             key={location.pathname}
-            initial={{ opacity: 0, y: 24, filter: 'blur(6px)' }}
-            animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
-            exit={{ opacity: 0, y: -16, filter: 'blur(6px)' }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            initial={lite ? { opacity: 0, y: 16 } : { opacity: 0, y: 24, filter: 'blur(6px)' }}
+            animate={lite ? { opacity: 1, y: 0 } : { opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
+            exit={lite ? { opacity: 0 } : { opacity: 0, y: -16, filter: 'blur(6px)' }}
+            transition={{ duration: lite ? 0.3 : 0.45, ease: [0.22, 1, 0.36, 1] }}
           >
             {outlet}
           </motion.div>
