@@ -158,7 +158,7 @@ export default function Contact() {
                   className="w-full h-64 rounded-md border"
                 />
               </div>
-              <p className="text-xs text-muted-foreground mt-4">Updated • May 2026</p>
+              <p className="text-xs text-muted-foreground mt-4">Updated • November 2026</p>
             </div>
           </motion.div>
         </div>
